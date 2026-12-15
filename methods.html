@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the numbers were made - Cypher 2026</title>
+<style>
+body{font-family:"Segoe UI",Calibri,Arial,sans-serif;color:#1A1A1A;max-width:900px;margin:0 auto;padding:24px 20px 40px;line-height:1.55;font-size:15px}
+h1{color:#034DA2;font-size:26px;margin-bottom:4px}h2{color:#8B0D88;font-size:19px;margin-top:30px;border-bottom:2px solid #034DA2;padding-bottom:4px}
+a{color:#034DA2}table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border:1px solid #CCD2DC;padding:5px 8px;text-align:left}th{background:#8B0D88;color:#fff}
+.top{font-size:14px}
+</style></head><body>
+<p class="top"><a href="index.html">Back to the dashboard</a></p>
+<h1>How the numbers were made</h1>
+<p>Notes behind the Cypher 2026 deck and dashboard (omnichannel planning case by MDI Gurgaon and Thoucentric). Pallav Kumar, Department of Management Studies, IIT Delhi. Everything below can be redone from the case files.</p>
+
+<h2 id="data">1. The data we used</h2>
+<p>The case came with a problem statement and eight files covering January 2024 to December 2025 (104 weeks):</p>
+<table><tr><th>File</th><th>What it holds</th><th>Rows</th></tr>
+<tr><td>01 Product master</td><td>48 items, 6 categories, cost, MRP, shelf life, ABC class, status</td><td>48</td></tr>
+<tr><td>02 Customer and location master</td><td>938 customers across GT, MT, e-commerce and quick commerce, with promised delivery days</td><td>938</td></tr>
+<tr><td>03 Sales order lines</td><td>Every order line: ordered, invoiced and delivered units, price, promo flag, dates</td><td>75,024</td></tr>
+<tr><td>04 Promotions calendar</td><td>377 campaigns: type, dates, discount, spend</td><td>377</td></tr>
+<tr><td>05 Inventory snapshots</td><td>Weekly stock per item, warehouse and channel</td><td>55,598</td></tr>
+<tr><td>06 Purchase orders</td><td>Supplier orders, promised and actual lead time, units received</td><td>14,028</td></tr>
+<tr><td>07 Item and channel costs</td><td>Price, product cost, trade spend, platform fee, delivery, storage, returns</td><td>216</td></tr>
+<tr><td>00 Data dictionary</td><td>Field notes and warnings about planted data issues</td><td>13</td></tr></table>
+<p>The sales file is a sample of the company (purchase orders are about 40 times sales volume), so rupee values are best read as relative.</p>
+
+<h2 id="cleaning">2. How we cleaned it</h2>
+<ul>
+<li>Removed 299 duplicate order lines and 111 duplicate stock snapshots.</li>
+<li>Merged 8 spellings of channel names into GT, MT, E-com and QC.</li>
+<li>Mapped 4 old item codes to the current codes (1,688 lines).</li>
+<li>Kept only cost rows valid for 2024 to 2025 and filled 8 missing delivery costs with the channel's usual value.</li>
+<li>Used only completed promotions with valid dates.</li>
+<li>Used the order date (not the reported week) so weekend orders stay in the right week.</li>
+<li>Used units ordered as demand, as the data dictionary suggests.</li>
+</ul>
+
+<h2 id="economics">3. Profit by channel</h2>
+<p>For each item and channel: actual selling price minus product cost, trade spend, platform fee, delivery, storage and returns. Channel figures are weighted by sales. This gives profit per ₹100 of sales of ₹23.1 (GT), ₹16.6 (MT), ₹5.7 (e-commerce) and ₹0.4 (quick commerce). The margin printed in the cost file does not match its own cost lines, so we did not use it.</p>
+
+<h2 id="forecast">4. The 2026 forecast</h2>
+<p>Monthly units by channel are modelled as channel level + channel trend (one slope for 2024, one for 2025) + one monthly pattern shared by all channels. A statistics test (F-test) shows separate patterns per channel add nothing (F = 0.73, p = 0.82). Growth was about +5% a month in 2024 and about zero in 2025, so 2026 assumes no growth. Tested on July to December 2025 after learning on earlier months: 4.3% error, against 8.7% for "same month last year" and 15.4% for "last year + 25%". The likely range comes from past forecast errors (80% band).</p>
+
+<h2 id="ml">5. The weekly item model</h2>
+<p>One machine-learning model (LightGBM, see the <a href="https://lightgbm.readthedocs.io/en/stable/Parameters.html">LightGBM documentation</a>) for all channels, using past sales, moving averages, the promotion calendar, channel and item. Tested on the last 26 weeks, one week ahead. We also simulated random order timing to find the lowest error any forecast could reach. Our model sits almost exactly at that floor (QC: 32.6% vs 32.5%).</p>
+
+<h2 id="promotions">6. Promotions</h2>
+<p>Sales lift was estimated with a regression on 19,968 item-channel-weeks that controls for each item and each week. A deal only earns back if extra sales are at least discount ÷ (margin − discount). About 9 in 10 campaigns fail this test before any marketing spend.</p>
+
+<h2 id="simulation">7. The planning simulation</h2>
+<p>We replayed 64 weeks of real demand for 48 items in 4 channels, 12 times, with real supplier delays and short deliveries. Each week stock is topped up to a target level. Stock targets come from the <a href="https://en.wikipedia.org/wiki/Newsvendor_model">newsvendor rule</a>: cost of running out ÷ (cost of running out + cost of holding). Assumptions: holding cost 25% a year, stock-out penalty 2%, 5%, 8% and 10% of price for GT, MT, e-commerce and QC, lost sales when stock runs out. Five ways of planning were compared. The recommended mix (shared stock, profit-based targets, never below 99% on items that make money) gives +12% profit and 29% less stock, and holds up in 7 stress tests.</p>
+
+<h2 id="metrics">8. Metrics and decision rule</h2>
+<p>Level 1 (must keep): on time and complete orders, fill on money-making items, platform fill. Level 2 (push up): profit after the cost of stock, stock value, holding and expiry cost, lost sales. Level 3 (explain): forecast bias, supplier delivery, buying vs demand, promotion pay-back, data accuracy. The rule: keep all promises first, then pick the plan that earns the most, and if two are within a point, pick the one with less stock.</p>
+
+<h2 id="sources">9. Outside sources</h2>
+<ul>
+<li><a href="https://www.business-standard.com/industry/news/parle-g-quick-commerce-kirana-stores-pack-sizes-125011700496_1.html">Business Standard: Parle and ITC launch quick commerce only packs</a></li>
+<li><a href="https://www.afaqs.com/news/brands/fmcg-brands-rework-price-strategies-for-quick-commerce-to-shield-kiranas-et-8629184">afaqs (Economic Times): FMCG brands set pack prices by channel</a></li>
+<li><a href="https://unicommerce.com/blog/unicommerce-scale-brands-on-blinkit-zepto-instamart/">Unicommerce: quick commerce playbook 2026 (fill rate norms)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Newsvendor_model">Newsvendor model</a></li>
+</ul>
+<p class="top"><a href="index.html">Back to the dashboard</a></p>
+</body></html>
