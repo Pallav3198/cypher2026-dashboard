@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omnichannel Planning Control Tower - Cypher 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--blue:#034DA2;--mag:#C00384;--purp:#8B0D88;--dpurp:#512B8B;--qc:#F4A300;--green:#2E7D32;--red:#C62828;--amber:#B97A00;--ink:#1A1A1A;--line:#D5D9E2;--bg:#F4F6FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:#fff;border-bottom:3px solid var(--blue);padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .logos img{height:40px;margin-right:8px;vertical-align:middle}
+header h1{margin:0;font-size:22px;color:var(--blue)}
+header p{margin:2px 0 0;font-size:13px;color:var(--dpurp)}
+header .grow{flex:1;min-width:260px}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;background:#E9ECF3;padding:9px 16px;font-size:14px;cursor:pointer;border-radius:6px 6px 0 0;color:var(--ink);font-family:inherit}
+nav button.on{background:#fff;color:var(--blue);font-weight:700;border-color:var(--blue)}
+main{padding:0 22px 22px}
+.page{display:none;background:#fff;border:1px solid var(--line);border-radius:0 6px 6px 6px;padding:16px}
+.page.on{display:block}
+.slicer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.slicer b{margin-right:6px;font-size:13px}
+.slicer button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:6px 12px;border-radius:16px;cursor:pointer;font-size:13px;font-family:inherit}
+.slicer button.on{background:var(--blue);color:#fff}
+.grid{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(5,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 2fr}
+@media(max-width:980px){.g5,.g4,.g3,.g2,.g21,.g12{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.g5,.g4,.g3,.g2,.g21,.g12{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fff}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.card h3 .n{display:inline-block;background:var(--mag);color:#fff;width:20px;height:20px;text-align:center;line-height:20px;font-size:12px;margin-right:6px;border-radius:2px}
+.kpi .lbl{font-size:13px}
+.kpi .val{font-size:28px;font-weight:700;color:var(--blue);margin:2px 0}
+.kpi .d{font-size:13px;font-weight:600}
+.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--purp);color:#fff;font-weight:600}
+td:first-child{text-align:left;font-weight:600}
+tr.sel td{background:#EAF1FB}
+.bul{display:flex;align-items:center;gap:8px;margin:9px 0}
+.bul .c{width:52px;font-weight:700}
+.bul .bar{flex:1;height:18px;background:#EDEFF4;position:relative;border-radius:2px}
+.bul .fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.bul .tgt{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.bul .today{position:absolute;top:2px;bottom:2px;width:0;border-left:2px dotted var(--ink)}
+.bul .v{width:78px;font-weight:700;font-size:13px}
+.step{display:flex;gap:10px;margin:8px 0;align-items:flex-start}
+.step .s{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:700;text-align:center;line-height:26px}
+.verdict{margin-top:10px;padding:9px 12px;border-radius:4px;font-weight:700;color:#fff}
+.note{font-size:12px;margin-top:6px}
+.alert{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 2px;font-size:13px}
+.alert span:last-child{font-weight:700;white-space:nowrap}
+label.sl{display:block;margin:10px 0 2px;font-weight:600;font-size:13px}
+input[type=range]{width:100%}
+select{font-family:inherit;font-size:13px;padding:4px}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff}
+footer{padding:8px 22px 18px;font-size:12px}
+canvas{max-width:100%}
+</style>
+</head>
+<body>
+<header>
+
+<div class="grow">
+<h1>Omnichannel Planning Control Tower</h1>
+<p>Cypher 2026 case (MDI Gurgaon and Thoucentric). Built by Pallav Kumar, Department of Management Studies, IIT Delhi. GT, MT, E-commerce and Quick Commerce on one screen.</p>
+</div>
+
+</header>
+<nav>
+<button class="on" data-p="p1">1. Choose a plan</button>
+<button data-p="p2">2. Channel view</button>
+<button data-p="p3">3. Trade-offs and what-ifs</button>
+<button data-p="p4">4. Forecast 2026</button>
+</nav>
+<main>
+<!-- PAGE 1 -->
+<section class="page on" id="p1">
+<div class="slicer" id="stratSlicer"><b>Planning plan:</b></div>
+<div class="grid g5" id="kpis"></div>
+<div class="grid g3" style="margin-top:14px">
+<div class="card"><h3><span class="n">1</span>Promise check: fill on money-making items</h3><div id="bullets"></div>
+<div class="note">Bar = selected plan. Dotted line = today. Red line = 95% promise.</div></div>
+<div class="card"><h3><span class="n">2</span>Profit vs stock for every plan</h3><canvas id="scatter" height="230"></canvas>
+<div class="note">Up and to the left is better. Bigger dot = selected plan.</div></div>
+<div class="card"><h3><span class="n">3</span>Decision rule</h3><div id="steps"></div><div id="verdict" class="verdict"></div></div>
+</div>
+<div class="grid g21" style="margin-top:14px">
+<div class="card"><h3><span class="n">4</span>All plans side by side (today = 100)</h3><div id="stratTable"></div></div>
+<div class="card"><h3><span class="n">5</span>Alerts this week</h3><div id="alerts"></div></div>
+</div>
+</section>
+<!-- PAGE 2 -->
+<section class="page" id="p2">
+<div class="slicer" id="chSlicer"><b>Channel:</b></div>
+<div class="grid g5" id="chKpis"></div>
+<div class="grid g3" style="margin-top:14px">
+<div class="card"><h3><span class="n">1</span>Where each ₹100 of sales goes</h3><canvas id="costChart" height="230"></canvas></div>
+<div class="card"><h3><span class="n">2</span>Share of sales vs share of profit</h3><canvas id="shareChart" height="230"></canvas></div>
+<div class="card"><h3><span class="n">3</span>How we plan this channel</h3><div id="chPlan"></div></div>
+</div>
+</section>
+<!-- PAGE 3 -->
+<section class="page" id="p3">
+<div class="grid g12">
+<div class="card"><h3><span class="n">1</span>What-if settings</h3>
+<label class="sl">Raise the stock target in: <select id="wCh"></select></label>
+<label class="sl">By how many points of fill: <span id="wPtsV">0</span></label><input type="range" id="wPts" min="0" max="3" step="1" value="0">
+<label class="sl">Forecast too high (+) or too low (−): <span id="wBiasV">0%</span></label><input type="range" id="wBias" min="-15" max="25" step="5" value="0">
+<label class="sl">Supplier delay swings: <select id="wLt"><option value="1">As today</option><option value="0.5">Halved</option><option value="1.5">50% worse</option></select></label>
+<label class="sl">Cost of holding stock (per year): <select id="wHold"><option value="25">25% (base)</option><option value="15">15%</option><option value="35">35%</option></select></label>
+<div class="note">Starts from our plan (4+). Numbers come from the 64-week simulation; mixed changes are added up as an estimate.</div>
+</div>
+<div class="card"><h3><span class="n">2</span>Result of the what-if vs today</h3>
+<div class="grid g3" id="wKpis"></div>
+<div id="wVerdict" class="verdict"></div>
+<h3 style="margin-top:16px"><span class="n">3</span>Cost of one more point of fill, by channel</h3>
+<canvas id="fillCost" height="150"></canvas>
+</div>
+</div>
+<div class="card" style="margin-top:14px"><h3><span class="n">4</span>How metrics move each other</h3><div id="matrix"></div></div>
+</section>
+<!-- PAGE 4 -->
+<section class="page" id="p4">
+<div class="slicer" id="fcSlicer"><b>Show:</b></div>
+<div class="grid g21">
+<div class="card"><h3><span class="n">1</span>Monthly demand: actual 2024 to 2025 and forecast 2026 (units)</h3><canvas id="fcChart" height="260"></canvas></div>
+<div class="card"><h3><span class="n">2</span>2026 totals</h3><div id="fcTable"></div>
+<div class="note">Method: one shared monthly pattern for all channels, recent level, no growth for 2026 (growth stopped in 2025). Error on 2025 test: 4.3%.</div></div>
+</div>
+</section>
+</main>
+<footer>Data: Cypher 2026 case files (Jan 2024 to Dec 2025, cleaned) and own simulation of 48 items × 4 channels over 64 weeks. Sales file is a sample, so read rupee values as relative.</footer>
+<script>
+const D = {"strategies": [{"short": "1 Same plan (today)", "how": "Separate stock per channel, 95% target everywhere", "profit": 100, "stock": 100, "fill": 93.5, "pfill": [93.8, 92.3, 92.9, 94.9]}, {"short": "2 Separate plans", "how": "Separate stock, own profit-based targets", "profit": 106.0, "stock": 93.9, "fill": 89.8, "pfill": [95.3, 92.9, 93.9, 96.0]}, {"short": "3 Same plan, shared stock", "how": "One stock pool, 95% target everywhere", "profit": 107.1, "stock": 71.8, "fill": 95.1, "pfill": [95.4, 94.5, 95.0, 95.0]}, {"short": "4 Mix", "how": "Shared stock + profit-based targets", "profit": 113.0, "stock": 61.8, "fill": 91.4, "pfill": [96.7, 94.1, 94.4, 93.9]}, {"short": "4+ Mix with safety floor", "how": "Mix, money-making items never below 99% target", "profit": 112.1, "stock": 71.4, "fill": 92.7, "pfill": [97.2, 95.1, 96.2, 96.2]}], "alerts": [["MT delivery takes 8.3 days against 2.1 promised: fix the route", "Logistics", "#C62828"], ["22 QC items under ₹100 lose money: move to ₹100+ packs", "QC sales", "#B97A00"], ["Purchases do not follow demand (no link): buy from the forecast", "Purchase", "#B97A00"], ["3 \"discontinued\" items still get orders: fix item status", "Product data", "#C62828"], ["Suppliers send only 87% of each order", "Purchase", "#B97A00"]], "channels": [{"margin": 23.1, "otif": 26, "sla": 4.2, "act": 4.3, "loss": 1, "p4profit": "+5%", "p4stock": "−9%", "cost": [70.2, 2.9, 0, 3.9, 23.1], "sales": 15.9, "profitShare": 33.7, "plan": [["Shopper need", "Daily top-up near home, on credit"], ["Plan for", "Each distributor, weekly"], ["Stock target", "98% (99% floor on money-making items)"], ["Promotions", "Avoid the dip before deals (−11%)"], ["Process fix", "Visit plan and credit"]]}, {"margin": 16.6, "otif": 0, "sla": 2.1, "act": 8.3, "loss": 2, "p4profit": "+14%", "p4stock": "−53%", "cost": [75.3, 2.7, 1.5, 3.8, 16.6], "sales": 35.6, "profitShare": 54.4, "plan": [["Shopper need", "Planned monthly shopping, offers"], ["Plan for", "Each store, per order cycle"], ["Stock target", "96% (99% floor on money-making items)"], ["Promotions", "Stop deals that make stores buy early (−18% after)"], ["Process fix", "Delivery from 8.3 to 2 days"]]}, {"margin": 5.7, "otif": 7, "sla": 1.0, "act": 3.3, "loss": 24, "p4profit": "+13%", "p4stock": "−18%", "cost": [72.0, 2.6, 12.0, 7.7, 5.7], "sales": 20.4, "profitShare": 10.7, "plan": [["Shopper need", "Planned buying, widest choice"], ["Plan for", "Each online store, daily"], ["Stock target", "92% (99% floor on money-making items)"], ["Promotions", "Cashback, not deep cuts"], ["Process fix", "Booked delivery slots"]]}, {"margin": 0.4, "otif": 19, "sla": 0.5, "act": 1.5, "loss": 31, "p4profit": "loss to profit", "p4stock": "+3%", "cost": [68.9, 3.1, 18.0, 9.6, 0.4], "sales": 28.0, "profitShare": 1.1, "plan": [["Shopper need", "Urgent need, in minutes"], ["Plan for", "Each dark store, daily; refill in 24 to 48 h"], ["Stock target", "89% (99% floor on money-making items)"], ["Promotions", "Only on ₹100+ packs"], ["Process fix", "Keep platform fill at 95% to 98%; fix or drop loss-making items in 90 days"]]}], "fillCost": {"stock": [11.1, 8.5, 10.3, 12.8], "profit": [13.6, 13.6, -1.1, -5.7]}, "stress": {"hold15": [9.8, -25.9], "hold35": [15.1, -30.3], "lt0.5": [13.3, -38.5], "lt1.5": [10.0, -21.0]}, "matrix": [["Raise fill by 1 point", "▲", "▲ +8% to +13%", "▲ GT, MT; ▼ E-com, QC", "▲", "Only in GT and MT"], ["Share stock across channels", "▲", "▼ −28%", "▲ +7%", "▲", "Do it first"], ["Plan with \"+25% growth\"", "▲", "▲ +15%", "▼", "–", "Do not"], ["Halve supplier delay swings", "▲", "▼ −18% safety stock", "▲", "▲", "Invest"], ["Give discounts over 20%", "–", "▼", "▼ loses money", "▼", "Stop"]], "actual": [[3112, 3397, 4224, 4768, 5182, 5424, 5422, 6276, 5411, 6662, 6141, 5236, 5897, 5080, 6294, 7150, 7727, 7240, 6934, 6395, 5884, 7253, 6247, 6062], [7900, 6973, 9692, 10243, 14243, 13781, 12765, 14453, 13114, 17375, 15952, 14545, 11997, 13299, 14875, 15336, 17312, 17635, 15535, 16027, 14875, 17884, 15775, 15134], [4405, 4593, 5172, 6332, 7205, 7687, 7160, 7780, 6801, 9121, 7573, 7826, 7351, 7439, 8431, 9092, 9422, 8980, 9064, 8902, 8000, 9392, 8564, 7559], [5637, 5552, 7340, 7784, 10026, 9638, 9886, 10443, 10278, 11851, 11633, 9796, 10064, 9447, 11295, 11717, 12226, 12372, 11636, 12666, 10274, 12422, 11087, 9884]], "fc": [[5317, 5129, 6108, 6525, 7296, 7095, 6646, 6854, 6012, 7244, 6368, 5704], [13069, 12609, 15014, 16041, 17936, 17442, 16338, 16849, 14780, 17806, 15653, 14022], [7053, 6805, 8103, 8657, 9680, 9413, 8817, 9093, 7976, 9609, 8448, 7567], [9301, 8973, 10685, 11415, 12764, 12413, 11627, 11991, 10518, 12672, 11140, 9978]], "range": [8, 7, 7, 5], "months": ["Jan '24", "Feb '24", "Mar '24", "Apr '24", "May '24", "Jun '24", "Jul '24", "Aug '24", "Sep '24", "Oct '24", "Nov '24", "Dec '24", "Jan '25", "Feb '25", "Mar '25", "Apr '25", "May '25", "Jun '25", "Jul '25", "Aug '25", "Sep '25", "Oct '25", "Nov '25", "Dec '25", "Jan '26", "Feb '26", "Mar '26", "Apr '26", "May '26", "Jun '26", "Jul '26", "Aug '26", "Sep '26", "Oct '26", "Nov '26", "Dec '26"]};
+const CH = ['GT','MT','E-com','QC'], CC = ['#034DA2','#8B0D88','#C00384','#F4A300'];
+let strat = 4, ch = 0, fcSel = -1;
+const $ = id => document.getElementById(id);
+const fmt = (v,d=1) => (v>0?'+':'')+v.toFixed(d);
+// tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x===b));
+document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id===b.dataset.p));
+});
+// ---------- page 1 ----------
+D.strategies.forEach((s,i) => { const b=document.createElement('button'); b.textContent=s.short; b.onclick=()=>{strat=i;draw1()}; $('stratSlicer').appendChild(b); });
+const passes = s => s.pfill.every(v => v >= 95);
+let scatter;
+function draw1(){
+const s = D.strategies[strat], t = D.strategies[0];
+[...$('stratSlicer').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',i===strat));
+const k = [
+['Profit (today = 100)', s.profit.toFixed(1), fmt(s.profit-100)+' vs today', s.profit>=100?'up':'down'],
+['Stock (today = 100)', s.stock.toFixed(1), fmt(s.stock-100)+' vs today', s.stock<=100?'up':'down'],
+['Overall fill', s.fill.toFixed(1)+'%', fmt(s.fill-t.fill)+' pts', s.fill>=t.fill?'up':'warn'],
+['Promises kept', s.pfill.filter(v=>v>=95).length+' of 4', passes(s)?'All channels pass':'Some channels fail', passes(s)?'up':'down'],
+['Forecast bias', '−0.9%', 'Inside the ±3% band', 'up']];
+$('kpis').innerHTML = k.map(x=>`<div class="card kpi"><div class="lbl">${x[0]}</div><div class="val">${x[1]}</div><div class="d ${x[3]}">${x[2]}</div></div>`).join('');
+const X = v => (v-88)/(100-88)*100;
+$('bullets').innerHTML = CH.map((c,i)=>{const v=s.pfill[i], ok=v>=95;
+return `<div class="bul"><span class="c" style="color:${CC[i]}">${c}</span><div class="bar"><div class="fill" style="width:${X(v)}%;background:${ok?'#6FAE72':'#E08C8C'}"></div><div class="tgt" style="left:${X(95)}%"></div><div class="today" style="left:${X(t.pfill[i])}%"></div></div><span class="v ${ok?'up':'down'}">${v.toFixed(1)}% ${ok?'pass':'fail'}</span></div>`}).join('');
+// decision rule over all plans
+const ok = D.strategies.map(passes);
+const cand = D.strategies.map((x,i)=>({i,p:x.profit,st:x.stock})).filter(x=>ok[x.i]);
+cand.sort((a,b)=>b.p-a.p);
+let win = cand[0]; const ties = cand.filter(c=>win.p-c.p<=1); if(ties.length>1){ ties.sort((a,b)=>a.st-b.st); win=ties[0]; }
+const failCh = CH.filter((c,i)=>s.pfill[i]<95);
+$('steps').innerHTML = `
+<div class="step"><span class="s" style="background:#C00384">1</span><div><b>Are all 4 promises kept?</b><br>${failCh.length?'<span class="down">No: fails in '+failCh.join(', ')+'.</span>':'<span class="up">Yes, in every channel.</span>'} Plans that pass: ${D.strategies.filter((x,i)=>ok[i]).map(x=>x.short).join(', ')}.</div></div>
+<div class="step"><span class="s" style="background:#8B0D88">2</span><div><b>Which passing plan earns the most?</b><br>${cand.map(c=>D.strategies[c.i].short+' ('+c.p.toFixed(1)+')').join(', ')}</div></div>
+<div class="step"><span class="s" style="background:#034DA2">3</span><div><b>Tie within 1 point?</b><br>${ties.length>1?'Yes, so pick the one with less stock.':'No tie.'}</div></div>`;
+const isWin = win.i===strat;
+$('verdict').style.background = isWin?'#2E7D32':(passes(s)?'#B97A00':'#C62828');
+$('verdict').textContent = isWin ? 'Verdict: ADOPT '+s.short+'. It keeps every promise and earns the most.' :
+(passes(s) ? 'Verdict: keeps promises, but '+D.strategies[win.i].short+' earns more.' : 'Verdict: REJECT. It breaks the promise in '+failCh.join(', ')+'.');
+// scatter
+const pts = D.strategies.map((x,i)=>({x:x.stock,y:x.profit,r:i===strat?11:6}));
+if(scatter) scatter.destroy();
+scatter = new Chart($('scatter'),{type:'bubble',data:{datasets:[{data:pts,backgroundColor:D.strategies.map((x,i)=>i===strat?'#C00384':(passes(x)?'#034DA2':'#A6A6A6'))}]},
+options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>D.strategies[c.dataIndex].short+': profit '+c.raw.y+', stock '+c.raw.x}}},
+scales:{x:{title:{display:true,text:'Stock (today = 100)'},min:55,max:105},y:{title:{display:true,text:'Profit (today = 100)'},min:98,max:115}}},
+plugins:[{id:'lbl',afterDatasetsDraw(c){const m=c.getDatasetMeta(0),g=c.ctx;g.font='12px Segoe UI, Arial';g.fillStyle='#1A1A1A';m.data.forEach((p,i)=>g.fillText(D.strategies[i].short,p.x+10,p.y-8));}}]});
+$('stratTable').innerHTML = '<table><tr><th>Plan</th><th>How it works</th><th>Profit</th><th>Stock</th><th>Fill</th><th>Promises</th><th>GT / MT / E-com / QC fill on money-making items</th></tr>'+
+D.strategies.map((x,i)=>`<tr class="${i===strat?'sel':''}"><td>${x.short}</td><td>${x.how}</td><td>${x.profit.toFixed(1)}</td><td>${x.stock.toFixed(1)}</td><td>${x.fill.toFixed(1)}%</td><td class="${passes(x)?'up':'down'}"><b>${x.pfill.filter(v=>v>=95).length} of 4</b></td><td>${x.pfill.map(v=>v.toFixed(1)).join(' / ')}</td></tr>`).join('')+'</table>';
+}
+$('alerts').innerHTML = D.alerts.map(a=>`<div class="alert"><span>${a[0]}</span><span style="color:${a[2]}">${a[1]}</span></div>`).join('');
+draw1();
+// ---------- page 2 ----------
+CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{ch=i;draw2()};$('chSlicer').appendChild(b);});
+let costC, shareC;
+function draw2(){
+[...$('chSlicer').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',i===ch));
+const c = D.channels[ch];
+const k = [['Profit per ₹100 of sales','₹'+c.margin.toFixed(1),c.margin>10?'Healthy':'Too thin',c.margin>10?'up':'down'],
+['Orders on time and complete',c.otif+'%','Target 90%','down'],
+['Promised vs actual delivery',c.sla+' vs '+c.act+' days',c.act-c.sla>1?'Late by '+(c.act-c.sla).toFixed(1)+' days':'Close to promise',c.act-c.sla>1?'down':'up'],
+['Items that lose money',c.loss+' of 48',c.loss>5?'Fix price or pack':'Fine',c.loss>5?'down':'up'],
+['Our plan (4+) vs today','Profit '+c.p4profit,'Stock '+c.p4stock,'up']];
+$('chKpis').innerHTML = k.map(x=>`<div class="card kpi"><div class="lbl">${x[0]}</div><div class="val" style="font-size:24px">${x[1]}</div><div class="d ${x[3]}">${x[2]}</div></div>`).join('');
+if(costC) costC.destroy();
+costC = new Chart($('costChart'),{type:'bar',data:{labels:['Product cost','Trade spend','Platform fee','Delivery, storage, returns','Profit'],datasets:[{data:c.cost,backgroundColor:['#BFBFBF','#8FAADC','#8B0D88','#C00384','#2E7D32']}]},
+options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{max:80,title:{display:true,text:'₹ per ₹100 of sales'}}}}});
+if(shareC) shareC.destroy();
+shareC = new Chart($('shareChart'),{type:'bar',data:{labels:CH,datasets:[{label:'Share of sales %',data:D.channels.map(x=>x.sales),backgroundColor:'#A6A6A6'},{label:'Share of profit %',data:D.channels.map(x=>x.profitShare),backgroundColor:CH.map((x,i)=>i===ch?'#C00384':'#034DA2')}]},options:{plugins:{legend:{position:'bottom'}}}});
+$('chPlan').innerHTML = '<table>'+c.plan.map(r=>`<tr><td>${r[0]}</td><td style="text-align:left">${r[1]}</td></tr>`).join('')+'</table>';
+}
+draw2();
+// ---------- page 3 ----------
+CH.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c;$('wCh').appendChild(o);});
+['wCh','wPts','wBias','wLt','wHold'].forEach(id=>$(id).oninput=draw3);
+let fillC = new Chart($('fillCost'),{type:'bar',data:{labels:CH,datasets:[{label:'Extra stock per point (%)',data:D.fillCost.stock,backgroundColor:'#034DA2'},{label:'Profit per point (₹ thousand)',data:D.fillCost.profit,backgroundColor:D.fillCost.profit.map(v=>v>=0?'#2E7D32':'#C62828')}]},options:{plugins:{legend:{position:'bottom'}}}});
+function draw3(){
+const i=+$('wCh').value, n=+$('wPts').value, bias=+$('wBias').value, lt=$('wLt').value, hold=$('wHold').value;
+$('wPtsV').textContent=n; $('wBiasV').textContent=(bias>0?'+':'')+bias+'%';
+let profit=12.2, stock=-28.6;
+const st = D.stress;
+if(hold!=='25'){ profit = st['hold'+hold][0]; stock = st['hold'+hold][1]; }
+if(lt!=='1'){ const s=st['lt'+lt]; profit += s[0]-12.2; stock += s[1]+28.6; }
+// extra fill points: each extra point costs more than the last (x1, x1.3, x1.7)
+const mult=[0,1,2.3,4.0][n];
+const stockAdd = D.fillCost.stock[i]*mult*(71.4/100);
+const profitAdd = D.fillCost.profit[i]*mult/680*12.1;   // ₹k -> profit index points (₹680k = 12.1 pts)
+stock += stockAdd; profit += profitAdd;
+stock += bias*0.714; profit -= Math.max(0,bias)*0.05 + Math.max(0,-bias)*0.12;
+const keep = bias >= -5;
+const k=[['Profit vs today',fmt(profit)+'%',profit>0?'up':'down'],['Stock vs today',fmt(stock)+'%',stock<0?'up':'down'],['Promises kept',keep?'4 of 4':'At risk',keep?'up':'down']];
+$('wKpis').innerHTML=k.map(x=>`<div class="card kpi"><div class="lbl">${x[0]}</div><div class="val ${x[2]}" style="font-size:26px">${x[1]}</div></div>`).join('');
+const good = profit>=12.1-0.01 && keep, ok = profit>0 && keep;
+$('wVerdict').style.background = good?'#2E7D32':(ok?'#B97A00':'#C62828');
+$('wVerdict').textContent = good ? 'Accept: at least as good as our plan, and all promises kept.' : ok ? 'Possible, but weaker than our plan (+12.1% profit, −28.6% stock).' : 'Reject: loses profit or breaks a promise.';
+}
+draw3();
+$('matrix').innerHTML = '<table><tr><th>If we...</th><th>Fill</th><th>Stock</th><th>Profit</th><th>On time</th><th>So we</th></tr>'+D.matrix.map(r=>'<tr>'+r.map((c,j)=>`<td class="${j>0&&j<5?(c.startsWith('▲')?(j===2?'down':'up'):(c.startsWith('▼')?(j===2?'up':'down'):'')):''}">${c}</td>`).join('')+'</tr>').join('')+'</table>';
+// ---------- page 4 ----------
+const allBtn=document.createElement('button');allBtn.textContent='All channels';allBtn.onclick=()=>{fcSel=-1;draw4()};$('fcSlicer').appendChild(allBtn);
+CH.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{fcSel=i;draw4()};$('fcSlicer').appendChild(b);});
+let fcC;
+function draw4(){
+[...$('fcSlicer').querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('on',i-1===fcSel));
+const show = fcSel<0?[0,1,2,3]:[fcSel];
+const ds=[];
+show.forEach(i=>{
+const a=D.actual[i], f=D.fc[i];
+ds.push({label:CH[i]+' actual',data:a.concat(Array(12).fill(null)),borderColor:CC[i],backgroundColor:CC[i],pointRadius:0,borderWidth:2});
+ds.push({label:CH[i]+' forecast',data:Array(23).fill(null).concat([a[23]]).concat(f),borderColor:CC[i],borderDash:[6,4],pointRadius:0,borderWidth:2});
+if(fcSel>=0){ const r=D.range[i]/100;
+ds.push({label:'High',data:Array(24).fill(null).concat(f.map(v=>Math.round(v*(1+r)))),borderColor:'rgba(0,0,0,0)',backgroundColor:'rgba(3,77,162,0.12)',fill:'+1',pointRadius:0});
+ds.push({label:'Low',data:Array(24).fill(null).concat(f.map(v=>Math.round(v*(1-r)))),borderColor:'rgba(0,0,0,0)',pointRadius:0});}
+});
+if(fcC) fcC.destroy();
+fcC=new Chart($('fcChart'),{type:'line',data:{labels:D.months,datasets:ds},options:{plugins:{legend:{position:'bottom',labels:{filter:l=>!['High','Low'].includes(l.text)}}},scales:{y:{beginAtZero:true}}}});
+$('fcTable').innerHTML='<table><tr><th>Channel</th><th>2025 actual</th><th>2026 forecast</th><th>Change</th><th>Likely range</th></tr>'+
+CH.map((c,i)=>{const a=D.actual[i].slice(12).reduce((x,y)=>x+y,0),f=D.fc[i].reduce((x,y)=>x+y,0);return `<tr class="${i===fcSel?'sel':''}"><td>${c}</td><td>${a.toLocaleString('en-IN')}</td><td>${f.toLocaleString('en-IN')}</td><td class="${f>=a?'up':'down'}">${fmt((f/a-1)*100)}%</td><td>±${D.range[i]}%</td></tr>`}).join('')+
+'<tr><td>Value</td><td>₹4.94 Cr</td><td>₹4.91 Cr</td><td class="down">−1%</td><td></td></tr></table>';
+}
+draw4();
+</script>
+</body>
+</html>
